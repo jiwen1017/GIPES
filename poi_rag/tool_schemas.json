@@ -1,0 +1,235 @@
+[
+ {
+  "name": "get_place_details",
+  "description": "Read structured information about a known place itself, to verify address, categories, opening hours, facilities and similar fields. Returns the place identity, the requested fields and source IDs. Use search_comment to discover nearby new places or to retrieve reviews. A null value means the field is missing, not that it is not offered; existing metadata does not guarantee that the place is currently open.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "place_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 1,
+     "maxItems": 5,
+     "uniqueItems": true,
+     "description": "IDs of known places to read details for, taken from the input or from earlier tool results. This reads these places themselves, not places around them."
+    },
+    "fields": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "name",
+       "address",
+       "location",
+       "categories",
+       "hours",
+       "facilities",
+       "price",
+       "rating",
+       "review_count"
+      ]
+     },
+     "minItems": 1,
+     "uniqueItems": true,
+     "description": "Select only the fields needed right now. Defaults to name, address, location and categories; name, coordinates and categories are always returned. hours is the recorded opening hours, facilities is amenities and services, price is the price tier, rating is the rating, review_count is the number of reviews."
+    }
+   },
+   "required": [
+    "place_ids"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "search_comment",
+  "description": "Retrieve customer reviews of places and the associated business replies. Can discover new places within a geographic range, or query the reviews of specified places themselves. Supplied target IDs, categories and ranges are intersected; when both IDs and a range are given, places around those IDs are not searched. Returns the verbatim text, source IDs, location and computed distance grouped by business; relevance does not mean all conditions are met, and an empty result does not prove that nothing exists.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600,
+     "description": "Information to look for in the reviews, for example quietness, free parking or baked goods. Retrieval is by relevance; the returned text may support or contradict that condition and still has to be judged against the original text."
+    },
+    "place_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 1,
+     "maxItems": 3,
+     "uniqueItems": true,
+     "description": "IDs of target places whose own reviews are to be retrieved; used only when querying specified places. These are not search-center IDs and not a list of all known places. Leave empty when discovering new places by range."
+    },
+    "center": {
+     "type": "object",
+     "properties": {
+      "lat": {
+       "type": "number",
+       "minimum": -90,
+       "maximum": 90
+      },
+      "lon": {
+       "type": "number",
+       "minimum": -180,
+       "maximum": 180
+      }
+     },
+     "required": [
+      "lat",
+      "lon"
+     ],
+     "additionalProperties": false,
+     "description": "Reference coordinates for distance computation, used to search for targets around them. To find a supermarket around a park, enter the park's coordinates; the park ID is not used as a place_ids filter."
+    },
+    "radius_m": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Maximum great-circle distance in metres from the target place to center; not road distance."
+    },
+    "categories": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "cafe",
+       "restaurant",
+       "outdoor",
+       "reading",
+       "culture",
+       "entertainment",
+       "groceries",
+       "lodging",
+       "coffee"
+      ]
+     },
+     "minItems": 1,
+     "uniqueItems": true,
+     "description": "Major categories of the target places. A place can match any listed category. Use groceries for supermarkets. Coffee is an alias for cafe."
+    },
+    "top_n": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 12,
+     "default": 6,
+     "description": "Number of review groups to return, not the number of businesses. The same business may return several groups, and each group may include an associated business reply."
+    },
+    "place_types": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "minItems": 1,
+     "uniqueItems": true,
+     "description": "Original fine-grained category of the target places, matched exactly ignoring case, for example Supermarket, Coffee shop, Park; multiple values are unioned and then intersected with categories."
+    },
+    "min_radius_m": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Minimum great-circle distance in metres from the target place to center; defaults to 0 and must not exceed radius_m."
+    },
+    "min_inclusive": {
+     "type": "boolean",
+     "description": "Whether the minimum distance includes the boundary; defaults to true."
+    },
+    "geo_constraints": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "center": {
+        "type": "object",
+        "properties": {
+         "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+         },
+         "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+         }
+        },
+        "required": [
+         "lat",
+         "lon"
+        ],
+        "additionalProperties": false,
+        "description": "Reference coordinates of this distance range; constrains the distance from the target place to that point."
+       },
+       "radius_m": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Maximum great-circle distance in metres from the target place to this range's center."
+       },
+       "min_radius_m": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Optional minimum distance; must not exceed radius_m and defaults to 0."
+       },
+       "min_inclusive": {
+        "type": "boolean",
+        "description": "Whether the minimum distance includes the boundary; defaults to true."
+       }
+      },
+      "required": [
+       "center",
+       "radius_m"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+       "min_inclusive": [
+        "min_radius_m"
+       ]
+      }
+     },
+     "minItems": 1,
+     "maxItems": 8,
+     "description": "Additional distance ranges the target place must satisfy at the same time, intersected with the main range, target IDs and categories. Each center may differ, and this parameter may also be used alone to specify ranges."
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "anyOf": [
+    {
+     "required": [
+      "place_ids"
+     ]
+    },
+    {
+     "required": [
+      "center",
+      "radius_m"
+     ]
+    },
+    {
+     "required": [
+      "geo_constraints"
+     ]
+    }
+   ],
+   "dependentRequired": {
+    "center": [
+     "radius_m"
+    ],
+    "radius_m": [
+     "center"
+    ],
+    "min_radius_m": [
+     "center",
+     "radius_m"
+    ],
+    "min_inclusive": [
+     "min_radius_m"
+    ]
+   },
+   "additionalProperties": false
+  }
+ }
+]

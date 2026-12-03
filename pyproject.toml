@@ -1,0 +1,32 @@
+[project]
+name = "gipes"
+version = "0.1.0"
+description = "Multi-step, spatially constrained POI question answering with iterative retrieval"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.2",
+    "httpx>=0.28.1",
+    "jsonschema>=4.26.0",
+    "python-dotenv>=1.2.4",
+    "qdrant-client>=1.19.1",
+    "tqdm>=4.70.1",
+]
+
+[project.optional-dependencies]
+bertscore = [
+    "bert-score==0.3.13",
+    "transformers>=4.30",
+    "torch>=2",
+]
+sft = [
+    "ms-swift>=4.3.1",
+    "transformers>=5.2",
+    "torch>=2",
+    "torchvision",
+    "qwen-vl-utils>=0.0.14",
+    "decord; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+serve = [
+    "vllm>=0.17.0; sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64') and python_version < '3.15'",
+]
